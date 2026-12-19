@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zenbase · Type specimen</title>
+<link rel="stylesheet" href="zenbase.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(92%,1100px);background:#faf8f3;color:#12383c;font:450 17px/1.5 "Zenbase Sans",sans-serif}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+header,footer{padding:24px 0;color:#0a6375}
+strong,h1,h2{font:400 38px/1.06 "Zenbase Display",sans-serif;margin:0}
+small{font-size:14px}main{padding:5%;border-radius:24px;background:#ffeadf}
+h1{color:#0a6375;font-size:clamp(44px,7vw,93px);margin:28px 0 34px}
+section{margin-top:24px;align-items:start}
+article{flex:1 1 350px;min-width:0;padding:32px;border:1px solid #d3ddd7;border-radius:20px}
+h2{font-size:clamp(28px,3vw,45px);margin:18px 0}
+p{margin:18px 0;font-size:21px}
+input{accent-color:#0a6375;vertical-align:middle;max-width:38vw}
+[contenteditable]{overflow-wrap:anywhere;outline-offset:6px}
+[contenteditable]:focus{outline:2px solid #14928b}
+.money{font-variant-numeric:tabular-nums;font-weight:650;font-size:26px}
+a{color:inherit}
+</style>
+<header><strong>zenbase</strong><small>Type specimen　/　0.100</small></header>
+<main><small>Display　·　Click any sample to edit</small>
+<h1 contenteditable="plaintext-only" spellcheck="false">Split your rent<br>and build your credit</h1>
+<label>Size　<input type="range" min="22" max="124" value="74" oninput="document.querySelector('h1').style.fontSize=this.value+'px'"></label>
+</main>
+<section>
+<article><small>Display　/　Pillow 03</small>
+<h2 contenteditable="plaintext-only" spellcheck="false">abcdefghijklm<br>nopqrstuvwxyz</h2>
+<p contenteditable="plaintext-only" style="font:400 29px/1.25 'Zenbase Display'">Make yourself at home.</p>
+</article>
+<article><small>Sans　/　Variable</small>
+<p id="sample" contenteditable="plaintext-only">Your next rent payment is due on Friday. Montréal · Québec · Calgary</p>
+<p class="money" contenteditable="plaintext-only">$1,725.00　$1,111.00</p>
+<label>Weight <output>450</output>　<input type="range" min="100" max="900" value="450" oninput="document.querySelector('#sample').style.fontWeight=this.value;this.previousElementSibling.value=this.value"></label>
+</article>
+</section>
+<footer><small>Based on Allo by Josh Puckett and Inter by Rasmus Andersson</small><a href="OFL.txt">SIL OFL 1.1</a></footer>
+</html>

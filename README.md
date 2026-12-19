@@ -1,156 +1,43 @@
-# Allo
+# zenbase type studies
 
-Allo is your friendly neighborhood typeface. It’s variable in weight and roundness, with proportions and curves
-designed to feel warm without being too cute and clear without being too cold. It’s a perfect companion out of the
-box, and three variable axes and plenty of alternates let you tune its personality to exactly what you need.
+![zenbase](zenbase/dist/zenbase.svg)
 
-Allo is optimized for screens and interfaces, with an optical size that adjusts automatically between text and
-display. And it’s packed with big little details: tabular figures, fractions, punctuation that lifts beside capitals,
-arrows that appear when you type them, a host of alternates and symbols, as well as a true oblique in every weight.
+Two upright typefaces for zenbase based on [Allo 1.2.5 by Josh Puckett](https://github.com/joshpuckett/allo/tree/966975b4ea954dcdbb8eabd15e4fbfa313433775), which in turn builds on Inter. This is a working design study, version 0.100.
 
-### [Type specimen at allo.joshpuckett.me →](https://allo.joshpuckett.me)
+* **Zenbase Display** is a single headline weight. Its lowercase alphabet and capital S and Z come from the Pillow 03 study. The other capitals, numbers, symbols, and layout tables start from Allo at weight 600, optical size 32, and maximum roundness. Its CSS weight is 400 because it ships as a standalone face.
+* **Zenbase Sans** is the text companion. It uses Allo's outlines at roundness 84 with a single-storey a by default. Weight runs from 100 to 900 and optical size from 9 to 32. Try weight 450 in paragraphs and 650 in buttons.
 
-<br>
+## Try it
 
-![Allo: the typeface, and its character set](documentation/readme-row1.png)
-![Allo: OpenType features, and interface icons and symbols](documentation/readme-row2.png)
-
-## Download
-
-Get `Allo-1.2.5.zip` from the [latest release](https://github.com/joshpuckett/allo/releases/latest):
-
-| Folder | Contents |
-|---|---|
-| `fonts/otf` | 18 static fonts, Thin to Black, each with an Oblique |
-| `fonts/variable` | `AlloVariable.ttf`: all optical sizes, weights and roundnesses |
-| `fonts/webfonts` | The same fonts as WOFF2, plus `AlloVariableFriendly.woff2` (roundness fixed at 50, about half the size) |
-
-The static and variable fonts are separate families, **Allo** and **Allo Variable**, so both can be installed.
-
-## Web
-
-From npm:
-
-```sh
-npm install allo-font
-```
-
-```js
-import "allo-font";            // the full variable font, and the obliques
-// import "allo-font/friendly"; // or: roundness fixed at 50, about half the size
-```
+Open [the specimen](zenbase/dist/specimen.html) locally with the rest of the [distribution](zenbase/dist) in the same folder. Install the TTF files for desktop use. For the web, keep the WOFF2 files, zenbase.css and OFL.txt together.
 
 ```css
-body {
-  font-family: "Allo", system-ui, sans-serif;
-}
+@import "./zenbase.css";
+
+body { font: 450 18px/1.5 "Zenbase Sans", sans-serif; }
+h1 { font: 400 3.5rem/1.05 "Zenbase Display", sans-serif; }
+.amount { font-variant-numeric: tabular-nums; }
 ```
 
-Or host the files yourself, from `fonts/webfonts`:
+## Edit and build
 
-```css
-@font-face {
-  font-family: "Allo";
-  src: url("AlloVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+The editable UFO contains just the 28 custom outlines. It is an export for design review in Shift. Regeneration overwrites it, so edit a copy. The build reads [outlines.py](zenbase/outlines.py), which stores SVG contours in a 100-unit x-height coordinate system with the baseline at y=100. Update that file to persist design edits.
 
-body {
-  font-family: "Allo", system-ui, sans-serif;
-}
-```
-
-- **Optical size** follows the font size (`font-optical-sizing: auto`, the CSS default). Set it to `none` to keep the
-  Text design at every size, or pick one with `font-variation-settings: "opsz" 32`.
-- **Roundness** has no CSS property: use `font-variation-settings: "ROND" 0` (sharp) to `"ROND" 100` (round).
-  Default 50.
-- **Smaller file:** `AlloVariableFriendly.woff2` has roundness fixed at 50; `"ROND"` has no effect. Its family name
-  is "Allo Variable Friendly".
-- **Obliques:** the npm CSS includes them. Self-hosting, add an `@font-face` with `font-style: italic` and the matching `font-weight` for each oblique WOFF2
-  you use (`Allo-Oblique.woff2`, `Allo-BoldOblique.woff2`, …).
-
-## Axes
-
-| Axis | Tag | Range | Default | Named values |
-|---|---|---|---|---|
-| Optical size | `opsz` | 9–32 | 14 | 9 Small, 14 Text, 32 Display |
-| Weight | `wght` | 100–900 | 400 | Thin 100 to Black 900 |
-| Roundness | `ROND` | 0–100 | 50 | 0 Sharp, 50 Friendly, 100 Round |
-
-Display (32) is tighter, with stronger optical corrections. Below 14 only the spacing changes. The static fonts are
-the variable font at opsz 14, ROND 50.
-
-## OpenType features
-
-| Feature | Effect |
-|---|---|
-| `ss01` Single-story a | ɑ-shaped a |
-| `ss02` Disambiguation | Serifed I, tailed l, footed 1, slashed zero |
-| `ss03` Open figures | Open 4, 6 and 9 |
-| `ss04` Broken-bar currency | $ and ¢ with the stroke only above and below |
-| `ss05` Round dots | Dots and comma heads stay round at every roundness |
-| `cv01`–`cv04` | Footed 1, slashed zero, tailed l, serifed I, separately |
-| `cv05` | Dotted zero |
-| `tnum` | Tabular figures |
-| `zero` | Slashed zero |
-| `frac` | Fractions: 1/2 → ½ |
-| `sups`, `subs`, `numr`, `dnom` | Superscript, subscript, numerator, denominator |
-| `case` | Punctuation and symbols raised for capitals |
-| `liga` | tt, ff, tf, ft with a shared crossbar |
-| `clig` | Typed arrows: `->` → →, `=>` → ⇒, `<->` → ↔, with a space or nothing either side |
-| `calt` | Brackets, signs, ¿ and ¡ raised beside capitals and figures |
-| `locl` | Bulgarian Cyrillic forms (`lang="bg"`), and the Serbian and Macedonian б (`sr`, `mk`) |
-
-`clig` and `calt` are on by default. `font-feature-settings: "clig" 0` turns off only the typed arrows (for code, say),
-`"calt" 0` only the raised brackets and signs. Browsers turn ligatures off when letter-spacing is set.
-
-## Build
-
-Python 3.9 or newer:
+From the repository root with Python 3.11+ and HarfBuzz command-line tools installed, run
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python build.py
+.venv/bin/python -m pip install -r zenbase/requirements.txt
+.venv/bin/python zenbase/build.py
+.venv/bin/python zenbase/check.py
 ```
 
-Writes `fonts/` (variable TTF and WOFF2; 18 static OTFs and WOFF2s, autohinted with AFDKO), `fonts/SHA256SUMS` and
-`Allo-1.2.5.zip`. Dependencies are pinned and `release.json` fixes the timestamp, so builds are reproducible.
+The build starts from the checked-in AlloVariable.ttf and preserves upstream sources. It keeps existing advances and mark positioning, adjusts f/t spacing, and embeds new family names. Checks cover Unicode repertoire, the two webfonts and desktop fonts, variable instances, tabular figures, sample text, lowercase pair bounds with ligatures disabled, and the exported contours.
 
-## Sources
+## Review before release
 
-`sources/Allo.designspace` (designspace 5, UFO) has 48 masters: opsz 9, 14, 20, 32 × wght 100, 400, 580, 900 ×
-ROND 0, 50, 100, plus eight sparse layers at ROND 10 and 30 for heavy joins. The opsz 9 masters are the opsz 14
-masters with wider spacing (`release.json` "smallShift"). Corners are rounded in the outlines; the build compiles
-the sources as they are. Keep points compatible across masters.
-
-`sources/static` holds the 18 static fonts' sources: cut from the variable masters at opsz 14, ROND 50, then edited
-separately. The obliques are separate drawings, not a slant axis.
-
-## Contributing
-
-Found a problem, or missing a character? Please [open an issue](https://github.com/joshpuckett/allo/issues); a
-screenshot and the text you typed help a lot.
-
-Pull requests that change the masters or the font files aren't accepted for now. Every change to a letter gets
-reviewed by eye across all the weights and axes, and that's hard to do well for work that arrives from outside. If
-you have a larger idea, such as a new script, open an issue first so we can talk about it.
-
-You're free to modify Allo and ship your own version under the [license](OFL.txt).
+The retained ligatures, alternate forms, accented composites and kerning were designed for Allo. Review them in context before production use. Both faces are upright only. The upstream [Allo documentation](ALLO.md), assets, and build tooling describe the original family.
 
 ## License
 
-[SIL Open Font License 1.1](OFL.txt): free to use, modify and redistribute, including commercially. The fonts can't
-be sold by themselves.
-
-## Credit
-
-Allo began from [Inter](https://github.com/rsms/inter) 4.2, which provided an incredible base to work from. Every
-one of Allo's glyphs has been redrawn, with extensive work on spacing, kerning, features and axes, all tuned for the
-friendly character that makes Allo its own. I owe a huge debt of gratitude to my friend [Rasmus Andersson](https://rsms.me) for creating
-Inter and releasing it under an open license; without it, Allo would not exist.
-
-Allo also pays homage to Honk Sans by [Seb McLauchlan](https://www.sebmclauchlan.com) and aims to bring some of that
-same warmth and fun to everyone.
+[SIL Open Font License 1.1](OFL.txt). Copyright 2026 Josh Puckett and copyright 2016 The Inter Project Authors. The derivative fonts retain their notices and license. The name zenbase identifies this derivative study.
