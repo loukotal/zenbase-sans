@@ -30,7 +30,7 @@ URL = "https://github.com/loukotal/zenbase-sans"
 
 def rename(font, family):
     names = font["name"]
-    version = "0.200" if family == "Zenbase Display" else "0.100"
+    version = "0.210" if family == "Zenbase Display" else "0.100"
     ps = family.replace(" ", "")
     for record in names.names:
         text = record.toUnicode()
@@ -105,7 +105,7 @@ def display_names(font):
     for key, value in {
         1: "Zenbase Display SemiBold",
         2: "Regular",
-        3: "0.200;ZBSE;ZenbaseDisplay-SemiBold",
+        3: "0.210;ZBSE;ZenbaseDisplay-SemiBold",
         4: "Zenbase Display SemiBold",
         6: "ZenbaseDisplay-SemiBold",
         16: "Zenbase Display",
@@ -187,14 +187,15 @@ def make_display():
             parse_path(path, TransformPen(pen, transform))
             glyphs.writeGlyph(
                 char,
-                SimpleNamespace(width=advance, unicodes=[ord(char)]),
+                SimpleNamespace(
+                    width=advance, unicodes=[ord(char)] if len(char) == 1 else []
+                ),
                 lambda pp, outline=outline: outline.replay(SegmentToPointPen(pp)),
             )
             names = [char]
             if char in "ij":
                 names.append(char + "dotless")
-            if char == "a":
-                names.append("a.1")
+
             for name in names:
                 install(font, char, name, (scale, 0, 0, -sy, offset, sy * 100))
         glyphs.writeContents()
@@ -210,17 +211,22 @@ def make_display():
                         for pair in pairs.PairValueRecord:
                             if pair.SecondGlyph in ("f", "t"):
                                 pair.Value1.XAdvance = -24
+    for record in font["name"].names:
+        if record.toUnicode() == "Single-story a":
+            record.string = "Double-storey a".encode(record.getEncoding())
     export(font, family)
     font = TTFont(OUT / "ZenbaseDisplay.ttf")
     glyphset = font.getGlyphSet()
-    pen = SVGPathPen(glyphset)
-    x = 0
-    for char in "zenbase":
-        glyphset[char].draw(TransformPen(pen, (1, 0, 0, -1, x, 1440)))
-        x += font["hmtx"][char][0]
-    (OUT / "zenbase.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x} 1490"><path fill="#0a6375" d="{pen.getCommands()}"/></svg>\n'
-    )
+    for alternate, filename in [(False, "zenbase.svg"), (True, "zenbase-double.svg")]:
+        pen = SVGPathPen(glyphset)
+        x = 0
+        for char in "zenbase":
+            name = "a.1" if alternate and char == "a" else char
+            glyphset[name].draw(TransformPen(pen, (1, 0, 0, -1, x, 1440)))
+            x += font["hmtx"][name][0]
+        (OUT / filename).write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x} 1490"><path fill="#0a6375" d="{pen.getCommands()}"/></svg>\n'
+        )
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
 body{margin:auto;padding:0 4vw;width:min(100%,1290px);background:#faf9f5;color:var(--ink);font:480 16px/1.45 "Zenbase Sans",sans-serif}
 header,footer,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header,footer{padding:24px 0}
-.display{font-family:"Zenbase Display",sans-serif;font-weight:var(--w);font-variation-settings:"ROND" var(--r);line-height:1.04}
+.display{font-feature-settings:"ss01" var(--alt,1);font-family:"Zenbase Display",sans-serif;font-weight:var(--w);font-variation-settings:"ROND" var(--r);line-height:1.04}
 header strong{font-size:35px;color:var(--teal)}
 button,select{font:600 14px "Zenbase Sans",sans-serif;background:transparent;color:inherit;padding:9px 15px;border:1px solid #c0cecc;border-radius:22px;cursor:pointer}
 button:hover,select:hover{border-color:var(--teal)}
@@ -37,12 +37,12 @@ details{max-width:100%}
 pre{font-size:12px;overflow-wrap:anywhere}
 @media(max-width:670px){.controls{grid-template-columns:1fr;gap:18px;padding:22px 6%}header{padding:16px 0}header strong{font-size:28px}.stage{padding:18px 6%}#sample{margin:30px 0}input{margin-top:8px}button,select{font-size:13px;padding:8px 11px}.actions{padding:0 6% 20px}#copy{width:100%}}
 </style>
-<header><strong class="display">zenbase</strong><small>Display variable　/　0.200</small></header>
+<header><strong class="display">zenbase</strong><small>Display variable　/　0.210</small></header>
 <main>
 <div class="stage">
-<div class="row"><small>Click the text to edit</small><button id="theme">Invert colours</button></div>
-<div class="display" role="textbox" aria-label="Editable display sample" id="sample" contenteditable="plaintext-only" spellcheck="false">zenbase</div>
-<div class="row"><select id="examples" aria-label="Sample text"><option>zenbase</option><option>Split your rent</option><option>Home sweet home</option><option>Montréal, Québec</option><option>$1,725.00</option></select><button id="reset">Reset to Pillow 03</button></div>
+<div class="row"><nav aria-label="Lowercase a"><button id="single" aria-pressed="false">Single-storey a</button><button id="double" aria-pressed="true">Double-storey a</button></nav><button id="theme">Invert colours</button></div>
+<div class="display" role="textbox" aria-label="Editable display sample" id="sample" title="Click to edit" contenteditable="plaintext-only" spellcheck="false">zenbase</div>
+<div class="row"><select id="examples" aria-label="Sample text"><option>zenbase</option><option>banana</option><option>Split your rent</option><option>Home sweet home</option><option>Montréal, Québec</option><option>$1,725.00</option></select><button id="reset">Reset to Pillow 03</button></div>
 </div>
 <div class="controls">
 <label>Weight <output id="wo"></output><input id="w" type="range" min="350" max="800" value="600"></label>
@@ -61,7 +61,11 @@ pre{font-size:12px;overflow-wrap:anywhere}
 <script>
 const $=s=>document.getElementById(s)
 const weight=$('w'),round=$('r'),size=$('size'),sample=$('sample')
+let alternate=1
 function draw(){
+  document.documentElement.style.setProperty('--alt',alternate)
+  $('single').setAttribute('aria-pressed',alternate===0)
+  $('double').setAttribute('aria-pressed',alternate===1)
   const style=document.documentElement.style
   style.setProperty('--w',weight.value)
   style.setProperty('--r',round.value)
@@ -69,13 +73,15 @@ function draw(){
   $('wo').textContent=weight.value
   $('ro').textContent=round.value
   $('so').textContent=size.value+' px'
-  $('css').textContent='font-family: "Zenbase Display", sans-serif;\nfont-weight: '+weight.value+';\nfont-variation-settings: "ROND" '+round.value+';\nfont-size: '+size.value+'px;\nline-height: 1.04;'
+  $('css').textContent='font-family: "Zenbase Display", sans-serif;\nfont-weight: '+weight.value+';\nfont-variation-settings: "ROND" '+round.value+';\nfont-feature-settings: "ss01" '+alternate+';\nfont-size: '+size.value+'px;\nline-height: 1.04;'
   for(const b of document.querySelectorAll('[data-pair]')) b.setAttribute('aria-pressed',b.dataset.pair===weight.value+','+round.value)
 }
 function fit(){
   size.value=Math.min(192,Math.max(32,Math.floor(sample.clientWidth/(Math.min(16,sample.innerText.length)*.56+.4))))
   draw()
 }
+$('single').onclick=()=>{alternate=0;draw()}
+$('double').onclick=()=>{alternate=1;draw()}
 for(const input of [weight,round,size]) input.oninput=draw
 $('examples').onchange=e=>{sample.innerText=e.target.value;fit()}
 $('reset').onclick=()=>{weight.value=600;round.value=100;fit()}

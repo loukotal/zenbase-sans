@@ -87,6 +87,11 @@ light["x"] = (
 )
 
 
+light["a.1"] = (
+    "M8 19 C8 8 29 -2 48 -2 C74 -2 85 11 85 35 V74 C85 86 89 90 96 88 C104 86 104 96 98 99 C86 105 74 99 73 83 C65 96 52 102 34 102 C12 102 0 91 0 74 C0 52 17 45 46 41 L72 38 C72 18 63 10 46 10 C34 10 24 14 17 20 C12 25 8 24 8 19Z M72 49 L46 52 C23 55 13 61 13 73 C13 84 21 91 36 91 C57 91 72 77 72 61Z"
+)
+
+
 def drawing(char, weight):
     path = D[char][1]
     if weight == 600:
@@ -94,7 +99,7 @@ def drawing(char, weight):
     if weight == 350:
         return light[char]
     # Extend the stroke changes to the heavy end, limiting tight joins.
-    factor = 0.46 if char in "mwsegS" else 0.6
+    factor = 0.46 if char in "mwsegS" or char == "a.1" else 0.6
     pattern = r"-?\d+"
     assert re.sub(pattern, "", path) == re.sub(pattern, "", light[char])
     vals = iter(map(int, re.findall(pattern, light[char])))
@@ -108,6 +113,7 @@ def drawing(char, weight):
 # Terminal segments (indexed in the unreflected SVG). Split at both shoulders
 # so the same points can draw a semicircle and a short-radius rectangular cap.
 caps = {
+    "a.1": (5,),
     **dict.fromkeys("nhu", (2, 7, 12)),
     **dict.fromkeys("bdpqa", (2, 9)),
     "e": (2,),

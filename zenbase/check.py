@@ -41,7 +41,7 @@ for family in ("ZenbaseSans", "ZenbaseDisplay"):
             assert len(font["fvar"].instances) == 18
             for key, limits in [("ROND", (0, 100)), ("wght", (350, 800))]:
                 sets = [font.getGlyphSet(location={key: value}) for value in limits]
-                for char in ascii_lowercase + "SZ":
+                for char in [*(ascii_lowercase + "SZ"), "a.1"]:
                     pens = [RecordingPen(), RecordingPen()]
                     for gs, pen in zip(sets, pens):
                         gs[char].draw(pen)
@@ -68,7 +68,7 @@ for w, r in product((350, 475, 600, 700, 800), (0, 50, 100)):
     glyphset = font.getGlyphSet(location={"wght": w, "ROND": r})
 
     bounds = {}
-    for char in ascii_lowercase:
+    for char in [*ascii_lowercase, "a.1"]:
         pen = BoundsPen(glyphset)
         glyphset[char].draw(pen)
         bounds[char] = pen.bounds
@@ -83,6 +83,20 @@ for w, r in product((350, 475, 600, 700, 800), (0, 50, 100)):
         gaps.append((gap, pair))
     print(w, r, "minimum gap", min(gaps))
     assert len(gaps) == 676 and min(gaps)[0] > 0
+    altpairs = [pair for pair in pairs if "a" in pair]
+    for pair, row in zip(
+        altpairs,
+        shape(altpairs, "--features=ss01", f"--variations=wght={w},ROND={r}"),
+        strict=True,
+    ):
+        a, b = row
+        assert "a.1" in (a["g"], b["g"])
+        assert a["ax"] + b["dx"] + bounds[b["g"]][0] > a["dx"] + bounds[a["g"]][2], pair
+assert [g["g"] for g in shape(["aáà"], "--features=ss01")[0]] == [
+    "a.1",
+    "aacute.1",
+    "agrave.1",
+]
 with UFOReader(dist / "PillowOutlines.ufo") as source:
     glyphs = source.getGlyphSet()
     assert set(ascii_lowercase) <= set(glyphs.keys())
