@@ -1,20 +1,23 @@
 """Build the two zenbase families from Allo's checked-in variable binary."""
 
-from pathlib import Path
 import shutil
+from pathlib import Path
 from string import ascii_lowercase
 from types import SimpleNamespace
-from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
-from fontTools.pens.cu2quPen import Cu2QuPen
-from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.pens.recordingPen import RecordingPen
+
+from fontTools.otlLib.builder import buildStatTable
 from fontTools.pens.pointPen import SegmentToPointPen
+from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.svgLib.path import parse_path
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._f_v_a_r import NamedInstance
 from fontTools.ufoLib import UFOWriter
+from fontTools.varLib.instancer import instantiateVariableFont
+
+from masters import install
 from outlines import D
 
 HERE = Path(__file__).parent.resolve()
@@ -27,6 +30,7 @@ URL = "https://github.com/loukotal/zenbase-sans"
 
 def rename(font, family):
     names = font["name"]
+    version = "0.200" if family == "Zenbase Display" else "0.100"
     ps = family.replace(" ", "")
     for record in names.names:
         text = record.toUnicode()
@@ -39,9 +43,9 @@ def rename(font, family):
     replacements = {
         1: family,
         2: "Regular",
-        3: "0.100;ZBSE;" + ps + "-Regular",
+        3: version + ";ZBSE;" + ps + "-Regular",
         4: family + " Regular",
-        5: "Version 0.100",
+        5: "Version " + version,
         6: ps + "-Regular",
         8: "zenbase",
         9: "zenbase, based on Allo by Josh Puckett and Inter by Rasmus Andersson",
@@ -51,12 +55,14 @@ def rename(font, family):
     for key, value in replacements.items():
         names.removeNames(nameID=key)
         names.setName(value, key, 3, 1, 1033)
-    font["head"].fontRevision = 0.1
+    font["head"].fontRevision = float(version)
     font["OS/2"].achVendID = "ZBSE"
 
 
 def export(font, family):
     rename(font, family)
+    if family == "Zenbase Display":
+        display_names(font)
     stem = family.replace(" ", "")
     font.save(OUT / (stem + ".ttf"))
     font.flavor = "woff2"
@@ -84,15 +90,71 @@ def make_text():
     export(font, "Zenbase Sans")
 
 
+def display_names(font):
+    # Rebuild the style menu after pinning optical size and moving the default.
+    names = font["name"]
+    weights = [
+        (350, "Book"),
+        (400, "Regular"),
+        (500, "Medium"),
+        (600, "SemiBold"),
+        (700, "Bold"),
+        (800, "ExtraBold"),
+    ]
+    corners = [(100, "Round"), (50, "Soft"), (0, "Square")]
+    for key, value in {
+        1: "Zenbase Display SemiBold",
+        2: "Regular",
+        3: "0.200;ZBSE;ZenbaseDisplay-SemiBold",
+        4: "Zenbase Display SemiBold",
+        6: "ZenbaseDisplay-SemiBold",
+        16: "Zenbase Display",
+        17: "SemiBold",
+        25: "ZenbaseDisplay",
+    }.items():
+        names.removeNames(nameID=key)
+        names.setName(value, key, 3, 1, 1033)
+    instances = font["fvar"].instances
+    instances.clear()
+    for r, corner in corners:
+        for w, weight in weights:
+            label = weight if r == 100 else f"{weight} {corner}"
+            inst = NamedInstance()
+            inst.subfamilyNameID = names.addName(label, platforms=((3, 1, 1033),))
+            inst.postscriptNameID = names.addName(
+                "ZenbaseDisplay-" + label.replace(" ", ""), platforms=((3, 1, 1033),)
+            )
+            inst.coordinates = {"wght": w, "ROND": r}
+            instances.append(inst)
+    buildStatTable(
+        font,
+        [
+            {
+                "tag": "wght",
+                "name": "Weight",
+                "values": [
+                    {"value": w, "name": n, "flags": 2 if w == 400 else 0}
+                    for w, n in weights
+                ],
+            },
+            {
+                "tag": "ROND",
+                "name": "Roundness",
+                "values": [
+                    {"value": r, "name": n, "flags": 2 if r == 100 else 0}
+                    for r, n in corners
+                ],
+            },
+        ],
+        macNames=False,
+    )
+
+
 def make_display():
-    axes = {"opsz": 32, "wght": 600, "ROND": 100}
+    axes = {"opsz": 32, "wght": (350, 600, 800), "ROND": (0, 100, 100)}
     font = instantiateVariableFont(
         TTFont(SOURCE, recalcTimestamp=False), axes, inplace=True
     )
-    if "STAT" in font:
-        del font["STAT"]
-    # Package the display weight as its own standalone regular face.
-    font["OS/2"].usWeightClass = 400
     assert set(ascii_lowercase) <= D.keys()
     family = "Zenbase Display"
     with UFOWriter(OUT / "PillowOutlines.ufo", formatVersion=3) as ufo:
@@ -118,32 +180,23 @@ def make_display():
             offset = (advance - width * scale) / 2 + (30 if char == "j" else 0)
             sy = 1490 / 134 if char.isupper() else 10.35
 
-            def record(svg):
-                result = RecordingPen()
-                pen = TransformPen(result, (scale, 0, 0, -sy, offset, sy * 100))
-                if transform[0] * transform[3] < 0:
-                    pen = ReverseContourPen(pen)
-                parse_path(svg, TransformPen(pen, transform))
-                return result
-
-            outline = record(path)
+            outline = RecordingPen()
+            pen = TransformPen(outline, (scale, 0, 0, -sy, offset, sy * 100))
+            if transform[0] * transform[3] < 0:
+                pen = ReverseContourPen(pen)
+            parse_path(path, TransformPen(pen, transform))
             glyphs.writeGlyph(
                 char,
                 SimpleNamespace(width=advance, unicodes=[ord(char)]),
-                lambda pp: outline.replay(SegmentToPointPen(pp)),
+                lambda pp, outline=outline: outline.replay(SegmentToPointPen(pp)),
             )
-            targets = {char: outline}
+            names = [char]
             if char in "ij":
-                targets[char + "dotless"] = record(path.split("Z")[0] + "Z")
+                names.append(char + "dotless")
             if char == "a":
-                targets["a.1"] = outline
-            for name, points in targets.items():
-                tt = TTGlyphPen(None)
-                points.replay(Cu2QuPen(tt, 0.8))
-                glyph = tt.glyph()
-                glyph.recalcBounds(font["glyf"])
-                font["glyf"][name] = glyph
-                font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)
+                names.append("a.1")
+            for name in names:
+                install(font, char, name, (scale, 0, 0, -sy, offset, sy * 100))
         glyphs.writeContents()
         ufo.writeLayerContents()
     # Without ligatures Allo's f/t pair adjustments collide with the new crossbars.
